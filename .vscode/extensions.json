@@ -1,0 +1,9 @@
+{
+  "recommendations": [
+    "esbenp.prettier-vscode",
+    "dbaeumer.vscode-eslint",
+    "alexcvzz.vscode-sqlite",
+    "ritwickdey.LiveServer",
+    "eamodio.gitlens"
+  ]
+}

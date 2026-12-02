@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ChefOps — Catering Command Center</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+<div id="app">
+
+<!-- ═══════ SIDEBAR ═══════ -->
+<nav class="sidebar">
+  <div class="logo">
+    <div class="logo-row">
+      <div class="logo-mark">⚡</div>
+      <div><h1>ChefOps</h1><p>Command Center</p></div>
+    </div>
+  </div>
+  <div class="week-pill">
+    <div><div class="lbl">Week</div><div class="val" id="week-display">Loading…</div></div>
+    <div class="srv" id="sb-srv">500 👥</div>
+  </div>
+  <div class="nav-section">
+    <div class="nav-lbl">Overview</div>
+    <div class="nav-item active" onclick="nav('dashboard')"><span class="nav-icon">🏠</span><span>Dashboard</span></div>
+  </div>
+  <div class="nav-section">
+    <div class="nav-lbl">Menu Planning</div>
+    <div class="nav-item" onclick="nav('menu')"><span class="nav-icon">📅</span><span>Menu Planner</span><span class="nav-badge" id="nb-menu">0</span></div>
+    <div class="nav-item" onclick="nav('recipes')"><span class="nav-icon">🍽️</span><span>Recipes</span><span class="nav-badge" id="nb-rec">0</span></div>
+    <div class="nav-item" onclick="nav('nutrition')"><span class="nav-icon">📊</span><span>Nutrition</span></div>
+  </div>
+  <div class="nav-section">
+    <div class="nav-lbl">Operations</div>
+    <div class="nav-item" onclick="nav('inventory')"><span class="nav-icon">📦</span><span>Inventory</span></div>
+    <div class="nav-item" onclick="nav('shopping')"><span class="nav-icon">🛒</span><span>Shopping List</span><span class="nav-badge" id="nb-shop">0</span></div>
+  </div>
+  <div class="nav-section">
+    <div class="nav-lbl">System</div>
+    <div class="nav-item" onclick="nav('settings')"><span class="nav-icon">⚙️</span><span>Settings</span></div>
+  </div>
+  <div class="sidebar-foot">
+    <div class="serve-badge"><div class="num" id="sb-count">500+</div><div class="desc">Employees served</div></div>
+    <div id="key-badge" style="text-align:center;margin-top:8px;cursor:pointer" onclick="nav('settings')"></div>
+  </div>
+</nav>
+
+<!-- ═══════ MAIN ═══════ -->
+<main class="main">
+
+<!-- ── DASHBOARD ── -->
+<div id="view-dashboard" class="view">
+  <div id="onboarding-banner"></div>
+  <div class="view-header">
+    <div><div class="view-title">Good <span id="greeting-time">morning</span>, Chef 👋</div><div class="view-sub">Weekly operation overview · <span id="dash-date"></span></div></div>
+    <div class="btn-group no-print">
+      <button class="btn btn-secondary btn-sm" onclick="nav('shopping')">🛒 Shopping List</button>
+      <button class="btn btn-primary" onclick="nav('menu')">📅 Plan This Week</button>
+    </div>
+  </div>
+  <div class="grid-4 mg-b" id="dash-stats"></div>
+  <div class="grid-2 mg-b">
+    <div>
+      <div class="sec-title">This Week's Lunch Menu</div>
+      <div id="dash-overview"></div>
+    </div>
+    <div>
+      <div class="sec-title">Station Coverage</div>
+      <div id="dash-coverage"></div>
+      <div style="margin-top:16px"><div class="sec-title">Allergen Snapshot</div><div id="dash-allergens"></div></div>
+    </div>
+  </div>
+</div>
+
+<!-- ── MENU PLANNER ── -->
+<div id="view-menu" class="view hidden">
+  <div class="view-header">
+    <div><div class="view-title">Menu Planner</div><div class="view-sub">5-day · lunch &amp; dinner · 6 stations · AI-powered</div></div>
+    <div class="btn-group no-print">
+      <button class="btn btn-secondary btn-sm" onclick="window.print()">🖨 Print Menu</button>
+      <button class="btn btn-secondary btn-sm" onclick="bulkLoadRecipes()" id="bulk-btn">📚 Load All Recipes</button>
+      <div class="tabs" id="meal-tabs">
+        <div class="tab active" onclick="switchMeal('lunch')">☀️ Lunch</div>
+        <div class="tab" onclick="switchMeal('dinner')">🌙 Dinner</div>
+      </div>
+      <button class="btn btn-primary" id="gen-btn" onclick="generateMenu()">✨ Generate Week</button>
+    </div>
+  </div>
+  <div id="gen-progress-panel" class="gen-progress hidden">
+    <div class="gp-header">
+      <div class="gp-title"><div class="loader"></div><span id="gp-title-txt">Generating your weekly menu…</span></div>
+      <span id="gp-pct" style="font-size:13px;color:var(--accent);font-weight:700">0%</span>
+    </div>
+    <div class="gp-steps" id="gp-steps"></div>
+    <div class="gp-log" id="gp-log"></div>
+  </div>
+  <div id="menu-grid" class="day-grid"></div>
+</div>
+
+<!-- ── RECIPES ── -->
+<div id="view-recipes" class="view hidden">
+  <div class="view-header">
+    <div><div class="view-title">Recipe Library</div><div class="view-sub">Full recipes scaled for <span id="rec-srv-lbl">500</span> · complete nutrition · allergens</div></div>
+    <div class="btn-group no-print">
+      <div class="tabs" id="rec-filter-tabs">
+        <div class="tab active" data-filter="" onclick="setRecFilter(this,'')">All</div>
+        <div class="tab" data-filter="southeast_asian" onclick="setRecFilter(this,'southeast_asian')">🌏 SE Asian</div>
+        <div class="tab" data-filter="salad" onclick="setRecFilter(this,'salad')">🥗 Salad</div>
+        <div class="tab" data-filter="mexican" onclick="setRecFilter(this,'mexican')">🌮 Mexican</div>
+        <div class="tab" data-filter="italian" onclick="setRecFilter(this,'italian')">🍝 Italian</div>
+        <div class="tab" data-filter="international" onclick="setRecFilter(this,'international')">🌍 Intl</div>
+        <div class="tab" data-filter="sandwich" onclick="setRecFilter(this,'sandwich')">🥪 Sandwich</div>
+      </div>
+      <input type="text" class="form-input" placeholder="🔍 Search…" style="width:180px" oninput="filterRec(this.value)" id="rec-search">
+    </div>
+  </div>
+  <div id="recipes-container"></div>
+</div>
+
+<!-- ── NUTRITION ── -->
+<div id="view-nutrition" class="view hidden">
+  <div class="view-header">
+    <div><div class="view-title">Nutrition Analytics</div><div class="view-sub">Weekly nutrition summary · allergen matrix · dietary breakdown</div></div>
+    <div class="btn-group no-print">
+      <div class="tabs" id="nut-meal-tabs">
+        <div class="tab active" onclick="switchNutMeal('lunch',this)">☀️ Lunch</div>
+        <div class="tab" onclick="switchNutMeal('dinner',this)">🌙 Dinner</div>
+        <div class="tab" onclick="switchNutMeal('both',this)">All</div>
+      </div>
+    </div>
+  </div>
+  <div id="nut-container"></div>
+</div>
+
+<!-- ── INVENTORY ── -->
+<div id="view-inventory" class="view hidden">
+  <div class="view-header">
+    <div><div class="view-title">Inventory</div><div class="view-sub">Input stock levels — shopping list updates automatically</div></div>
+    <div class="btn-group no-print">
+      <button class="btn btn-secondary btn-sm" onclick="fillRandom()">🎲 Demo Fill</button>
+      <button class="btn btn-danger btn-sm" onclick="clearInv()">🗑 Clear</button>
+      <button class="btn btn-primary" onclick="saveInv()">💾 Save Inventory</button>
+    </div>
+  </div>
+  <div id="inv-container"></div>
+</div>
+
+<!-- ── SHOPPING ── -->
+<div id="view-shopping" class="view hidden">
+  <div class="view-header">
+    <div><div class="view-title">Shopping List</div><div class="view-sub">Aggregated weekly ingredients · inventory-adjusted</div></div>
+    <div class="btn-group no-print">
+      <button class="btn btn-secondary btn-sm" onclick="uncheckAll()">↺ Uncheck All</button>
+      <button class="btn btn-secondary btn-sm" onclick="exportCSV()">📥 CSV</button>
+      <button class="btn btn-secondary btn-sm" onclick="window.print()">🖨 Print</button>
+    </div>
+  </div>
+  <div id="shop-container"></div>
+</div>
+
+<!-- ── SETTINGS ── -->
+<div id="view-settings" class="view hidden">
+  <div class="view-header">
+    <div><div class="view-title">Settings</div><div class="view-sub">Configure your catering operation preferences</div></div>
+    <button class="btn btn-primary" onclick="saveSettings()">💾 Save Settings</button>
+  </div>
+  <div id="settings-container"></div>
+</div>
+
+</main>
+</div><!-- #app -->
+
+<!-- ═══════ RECIPE MODAL ═══════ -->
+<div id="modal-recipe" class="modal-overlay hidden">
+  <div class="modal-box">
+    <div class="modal-hdr">
+      <div style="flex:1;min-width:0">
+        <div id="mr-title" style="font-family:'Playfair Display',serif;font-size:20px;line-height:1.2"></div>
+        <div id="mr-meta" style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px"></div>
+      </div>
+      <div style="display:flex;gap:8px;align-items:center;flex-shrink:0">
+        <button class="btn btn-secondary btn-sm no-print" id="mr-print-btn">🖨 Print</button>
+        <button class="modal-close" onclick="closeModal('modal-recipe')">✕</button>
+      </div>
+    </div>
+    <div class="modal-body" id="mr-body">
+      <div class="loading-state"><div class="loader"></div><span>Generating full recipe for 500 servings…</span></div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════ EDIT MODAL ═══════ -->
+<div id="modal-edit" class="modal-overlay hidden">
+  <div class="modal-box modal-sm">
+    <div class="modal-hdr">
+      <div>
+        <div style="font-family:'Playfair Display',serif;font-size:18px">Edit Dish</div>
+        <div id="edit-ctx-lbl" style="font-size:11px;color:var(--text-3);margin-top:3px"></div>
+      </div>
+      <button class="modal-close" onclick="closeModal('modal-edit')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-group">
+        <label class="form-lbl">Dish Name</label>
+        <input id="edit-name" class="form-input" placeholder="Enter dish name…">
+      </div>
+      <div class="form-group">
+        <label class="form-lbl">Chef Notes (optional)</label>
+        <textarea id="edit-notes" class="form-input" placeholder="Prep notes, substitutions, special instructions…" style="height:70px"></textarea>
+      </div>
+      <div class="btn-group" style="margin-top:4px">
+        <button class="btn btn-secondary" style="flex:1" onclick="closeModal('modal-edit')">Cancel</button>
+        <button class="btn btn-primary" style="flex:1" onclick="saveEdit()">✓ Save Changes</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════ CONFIRM MODAL ═══════ -->
+<div id="modal-confirm" class="modal-overlay hidden">
+  <div class="modal-box modal-sm">
+    <div class="modal-hdr">
+      <div style="font-family:'Playfair Display',serif;font-size:18px" id="conf-title">Confirm</div>
+      <button class="modal-close" onclick="closeModal('modal-confirm')">✕</button>
+    </div>
+    <div class="modal-body">
+      <p id="conf-msg" style="font-size:13px;color:var(--text-2);line-height:1.6;margin-bottom:18px"></p>
+      <div class="btn-group">
+        <button class="btn btn-secondary" style="flex:1" onclick="closeModal('modal-confirm')">Cancel</button>
+        <button class="btn btn-danger" style="flex:1" id="conf-ok">Confirm</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════ TOAST ═══════ -->
+<div id="toast" class="toast"><span id="toast-icon"></span><span id="toast-msg"></span></div>
+
+<script src="js/api.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
